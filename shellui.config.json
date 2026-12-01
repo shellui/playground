@@ -188,7 +188,7 @@
   "email": { "url": "https://email.eu.shellui.com" },
   "port": 4000,
   "title": "Shellui",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "favicon": "/favicon.png",
   "appIcon": "/app-icon.svg",
   "logo": "/logo.svg",
