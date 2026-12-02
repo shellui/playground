@@ -23,7 +23,7 @@ See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog
 ### Added
 
 - Shellui Marketplace on the public playground with explicit `url` and `apiUrl`, `allowThirdParty: false` and layout storage in `localStorage`. Home, Settings, Login, and Playground are `locked`.
-- A small pnpm patch adds only `marketplace` and `locked` to the published `@shellui/core` 0.8.7 schema. It goes away with Shellui 0.9.0, which ships both. No script edits `node_modules`. pnpm 10.30 or later is required.
+- Uses Shellui [0.9.0](https://github.com/shellui/shellui/releases/tag/v0.9.0) (`@shellui/cli`, `@shellui/core`, `@shellui/sdk`), which ships `marketplace` and `locked` in the config schema. The temporary pnpm patch is removed.
 - The desktop app builds with the marketplace off (`tools/desktop/write-desktop-config.mjs`).
 
 ## [0.5.3] - 2026-12-01
