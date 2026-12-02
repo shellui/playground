@@ -1,6 +1,6 @@
 [package]
 name = "playground"
-version = "0.6.0"
+version = "0.6.1"
 default-run = "Playground"
 description = "Shellui desktop app"
 authors = ["Shellui"]

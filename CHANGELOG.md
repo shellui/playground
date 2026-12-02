@@ -18,6 +18,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog-emoji/master/CHANGELOG.md
 -->
 
+## [0.6.1] - 2026-12-02
+
+### Fixed
+
+- Settings and Login no longer fail to open from the sidebar when signed in. Uses Shellui [0.9.1](https://github.com/shellui/shellui/releases/tag/v0.9.1) (`@shellui/cli`, `@shellui/core`, `@shellui/sdk`).
+
 ## [0.6.0] - 2026-12-02
 
 ### Added

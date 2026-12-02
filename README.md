@@ -56,9 +56,9 @@ The marketplace is not available in the desktop app, so the app stays compatible
 
 Home, Settings, Login, and Playground are pinned with `"locked": true`. The shell keeps those routes even when a navigation overlay tries to hide or remove them. Dialogs, toasts, modals, action buttons, layouts, themes, language, account, storage, Files, Website, and Docs are not pinned, so you can hide them and reorder them.
 
-This repo pins `@shellui/cli`, `@shellui/core`, and `@shellui/sdk` at 0.9.0, the first release with the marketplace and `locked` in the `shellui.config.json` schema.
+This repo pins `@shellui/cli`, `@shellui/core`, and `@shellui/sdk` at 0.9.1.
 
-The published 0.9.0 shell installs apps and applies `locked`. To try unreleased changes, run this playground against a checkout of [shellui](https://github.com/shellui/shellui) instead of the published packages.
+The published 0.9.1 shell installs apps and applies `locked`. To try unreleased changes, run this playground against a checkout of [shellui](https://github.com/shellui/shellui) instead of the published packages.
 
 ### Directory and catalog
 
