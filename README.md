@@ -56,9 +56,9 @@ The marketplace is not available in the desktop app, so the app stays compatible
 
 Home, Settings, Login, and Playground are pinned with `"locked": true`. The shell keeps those routes even when a navigation overlay tries to hide or remove them. Dialogs, toasts, modals, action buttons, layouts, themes, language, account, storage, Files, Website, and Docs are not pinned, so you can hide them and reorder them.
 
-This repo pins `@shellui/cli`, `@shellui/core`, and `@shellui/sdk` at 0.8.6. `shellui build` checks `shellui.config.json` against the schema in `@shellui/core`, and the published 0.8.6 schema rejects `marketplace` and `locked`. A [pnpm patch](patches/@shellui__core@0.8.6.patch) adds those two fields to the schema, so no script edits `node_modules`. After 0.9.0 is on npm, bump the three `@shellui/*` packages to `0.9.0`, remove `pnpm.patchedDependencies` from `package.json`, and delete the `patches` folder.
+This repo pins `@shellui/cli`, `@shellui/core`, and `@shellui/sdk` at 0.8.7. `shellui build` checks `shellui.config.json` against the schema in `@shellui/core`, and the published 0.8.7 schema rejects `marketplace` and `locked`. A [pnpm patch](patches/@shellui__core@0.8.7.patch) adds those two fields to the schema, so no script edits `node_modules`. After 0.9.0 is on npm, bump the three `@shellui/*` packages to `0.9.0`, remove `pnpm.patchedDependencies` from `package.json`, and delete the `patches` folder.
 
-The published 0.8.6 shell does not install apps or apply `locked`. To try that behavior, run this playground against the marketplace runtime on [shellui#215](https://github.com/shellui/shellui/pull/215) instead of the published packages.
+The published 0.8.7 shell does not install apps or apply `locked`. To try that behavior, run this playground against the marketplace runtime on [shellui#215](https://github.com/shellui/shellui/pull/215) instead of the published packages.
 
 ### Directory and catalog
 
