@@ -18,6 +18,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog-emoji/master/CHANGELOG.md
 -->
 
+## [0.6.0] - 2026-12-02
+
+### Added
+
+- Shellui Marketplace on the public playground with explicit `url` and `apiUrl`, `allowThirdParty: false` and layout storage in `localStorage`. Home, Settings, Login, and Playground are `locked`.
+- Uses Shellui [0.9.0](https://github.com/shellui/shellui/releases/tag/v0.9.0) (`@shellui/cli`, `@shellui/core`, `@shellui/sdk`), which ships `marketplace` and `locked` in the config schema. The temporary pnpm patch is removed.
+- The desktop app builds with the marketplace off (`tools/desktop/write-desktop-config.mjs`).
+
 ## [0.5.3] - 2026-12-01
 
 ### Security
