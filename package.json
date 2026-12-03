@@ -1,6 +1,6 @@
 {
   "name": "shellui-playground",
-  "version": "0.6.5",
+  "version": "0.6.6",
   "description": "A live demo of Shellui, deployed to GitHub Pages",
   "type": "module",
   "scripts": {
@@ -38,9 +38,9 @@
     }
   },
   "dependencies": {
-    "@shellui/cli": "0.9.4",
-    "@shellui/core": "0.9.4",
-    "@shellui/sdk": "0.9.4",
+    "@shellui/cli": "0.9.5",
+    "@shellui/core": "0.9.5",
+    "@shellui/sdk": "0.9.5",
     "i18next": "^27.2.9",
     "lucide-react": "^0.468.0",
     "prism-react-renderer": "^2.4.1",
