@@ -200,6 +200,7 @@
   "dev": { "run": "vite", "url": "http://localhost:5173" },
   "hosting": { "url": "https://eu.shellui.app" },
   "email": { "url": "https://email.eu.shellui.com" },
+  "aiService": { "url": "https://ai.eu.shellui.com" },
   "port": 4000,
   "title": "Shellui",
   "version": "0.6.2",
