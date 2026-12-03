@@ -18,6 +18,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog-emoji/master/CHANGELOG.md
 -->
 
+## [0.6.6] - 2026-12-03
+
+### Changed
+
+- Uses Shellui [0.9.5](https://github.com/shellui/shellui/releases/tag/v0.9.5) (`@shellui/cli`, `@shellui/core`, `@shellui/sdk`). Installed apps live under `app/`, so Files and Admin from the directory can be installed. The sidebar has more room before Unpin.
+
 ## [0.6.5] - 2026-12-03
 
 ### Changed
