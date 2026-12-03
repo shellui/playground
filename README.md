@@ -50,7 +50,7 @@ Every push to `main` builds and deploys `dist/web/` to GitHub Pages.
 
 ## Test Shellui Marketplace locally
 
-`shellui.config.json` turns Shellui Marketplace on for the public playground with explicit `url` and `apiUrl`, `allowThirdParty: false` and `navigationCustomization.storage: "localStorage"`. The public playground does not install third-party apps, and a person's layout stays in their browser. In Shellui 0.9 the marketplace URL defaults to `https://marketplace.shellui.com` and the catalog API to `https://api.marketplace.shellui.com`.
+`shellui.config.json` turns Shellui Marketplace on for the public playground with explicit `url` and `apiUrl`, `allowThirdParty: true` and `navigationCustomization.storage: "localStorage"`. Every app installed at runtime is third-party to the shell, so the switch has to be on for Install to work. People can install, pin and remove apps from Marketplace, signed in or not, and their layout stays in their browser. In Shellui 0.9 the marketplace URL defaults to `https://marketplace.shellui.com` and the catalog API to `https://api.marketplace.shellui.com`.
 
 The marketplace is not available in the desktop app, so the app stays compatible with the Mac App Store (a directory that installs web apps at runtime is not). `pnpm start:desktop` and `pnpm build:desktop` run [tools/desktop/write-desktop-config.mjs](tools/desktop/write-desktop-config.mjs), which writes a git-ignored `.shellui-desktop/shellui.config.json` with `"marketplace": false`. Both scripts then point the CLI at it with `SHELLUI_CONFIG`, and so does the macOS disk image build.
 
@@ -93,7 +93,7 @@ VITE_DEV_PORT=5177 VITE_DEV_ORIGIN=http://localhost:5177 pnpm start
 
 Set `VITE_MARKETPLACE_API_URL=http://localhost:8010` in `../marketplace/.env.local`. When that origin does not answer, the directory keeps its local catalog and shows "Showing the local catalog."
 
-To test installs, change the `marketplace` block in `shellui.config.json` to point at those local origins and allow third-party installs:
+To test against local services, change the `marketplace` block in `shellui.config.json` to point at those local origins:
 
 ```json
 "marketplace": {
