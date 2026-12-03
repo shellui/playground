@@ -43,7 +43,7 @@
   "marketplace": {
     "url": "https://marketplace.shellui.com",
     "apiUrl": "https://api.marketplace.shellui.com",
-    "allowThirdParty": false,
+    "allowThirdParty": true,
     "navigationCustomization": { "storage": "localStorage" }
   },
   "navigation": [
@@ -203,7 +203,7 @@
   "aiService": { "url": "https://ai.eu.shellui.com" },
   "port": 4000,
   "title": "Shellui",
-  "version": "0.6.3",
+  "version": "0.6.4",
   "favicon": "/favicon.png",
   "appIcon": "/app-icon.svg",
   "logo": "/logo.svg",
