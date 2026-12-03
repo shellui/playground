@@ -24,6 +24,12 @@ See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog
 
 - `static/icons/store.svg` (lucide `store`) for the **Marketplace** sidebar item, which sits in the bottom section right before Settings. Needs the Shellui release with Marketplace pins and company apps. `allowThirdParty` stays `false`.
 
+## [0.6.2] - 2026-12-03
+
+### Fixed
+
+- Theme, language and layout switches from the playground app work again. Uses Shellui [0.9.2](https://github.com/shellui/shellui/releases/tag/v0.9.2) (`@shellui/cli`, `@shellui/core`, `@shellui/sdk`). Layouts, Themes, and Language and region set `canUpdateSettings`.
+
 ## [0.6.1] - 2026-12-02
 
 ### Fixed
