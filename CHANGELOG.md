@@ -18,6 +18,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog-emoji/master/CHANGELOG.md
 -->
 
+## [Unreleased]
+
+### Added
+
+- `static/icons/store.svg` (lucide `store`) for the **Marketplace** sidebar item, which sits in the bottom section right before Settings. Needs the Shellui release with Marketplace pins and company apps. `allowThirdParty` stays `false`.
+
 ## [0.6.1] - 2026-12-02
 
 ### Fixed
