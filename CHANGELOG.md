@@ -22,6 +22,7 @@ See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog
 
 ### Added
 
+- `static/icons/store.svg` (lucide `store`) for the **Marketplace** sidebar item, which sits in the bottom section right before Settings. Needs the Shellui release with Marketplace pins and company apps. `allowThirdParty` stays `false`.
 - Set `aiService.url` to the EU regional AI service so Admin shows MCP statistics and the company MCP URL for Playground.
 
 ## [0.6.2] - 2026-12-03
