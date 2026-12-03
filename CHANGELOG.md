@@ -18,6 +18,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog-emoji/master/CHANGELOG.md
 -->
 
+## [0.6.5] - 2026-12-03
+
+### Changed
+
+- Uses Shellui [0.9.4](https://github.com/shellui/shellui/releases/tag/v0.9.4) (`@shellui/cli`, `@shellui/core`, `@shellui/sdk`). The sidebar selects only the current route, so Home no longer stays selected with Marketplace. `shellui build` writes `marketplace/index.html` when marketplace is on, so a direct Marketplace link is a 200.
+
 ## [0.6.4] - 2026-12-03
 
 ### Changed
