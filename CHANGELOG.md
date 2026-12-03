@@ -18,6 +18,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog-emoji/master/CHANGELOG.md
 -->
 
+## [Unreleased]
+
+### Changed
+
+- `allowThirdParty` is `true`. Every app installed at runtime counts as third-party, so with `false` the shell refused every install (`third_party_disabled`). Install, My applications and pins now work on the public playground. Layouts still stay in the browser. The desktop app keeps the marketplace off.
+
 ## [0.6.3] - 2026-12-03
 
 ### Added

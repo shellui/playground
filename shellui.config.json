@@ -43,7 +43,7 @@
   "marketplace": {
     "url": "https://marketplace.shellui.com",
     "apiUrl": "https://api.marketplace.shellui.com",
-    "allowThirdParty": false,
+    "allowThirdParty": true,
     "navigationCustomization": { "storage": "localStorage" }
   },
   "navigation": [
