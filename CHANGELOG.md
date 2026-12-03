@@ -24,6 +24,12 @@ See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog
 
 - Set `aiService.url` to the EU regional AI service so Admin shows MCP statistics and the company MCP URL for Playground.
 
+## [0.6.2] - 2026-12-03
+
+### Fixed
+
+- Theme, language and layout switches from the playground app work again. Uses Shellui [0.9.2](https://github.com/shellui/shellui/releases/tag/v0.9.2) (`@shellui/cli`, `@shellui/core`, `@shellui/sdk`). Layouts, Themes, and Language and region set `canUpdateSettings`.
+
 ## [0.6.1] - 2026-12-02
 
 ### Fixed
