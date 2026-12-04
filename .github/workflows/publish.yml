@@ -1,0 +1,147 @@
+name: Publish Docker image
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: publish-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check Docker Hub secrets
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          missing=""
+          [ -n "$DOCKERHUB_USERNAME" ] || missing="$missing DOCKERHUB_USERNAME"
+          [ -n "$DOCKERHUB_TOKEN" ] || missing="$missing DOCKERHUB_TOKEN"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing. Add them in Settings, Secrets and variables, Actions, then rerun."
+            exit 1
+          fi
+
+      - name: Check release tag
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if ! printf '%s' "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo "::error::$TAG is not a vX.Y.Z release tag."
+            exit 1
+          fi
+
+      - name: Check hosted config variables
+        env:
+          SHELLUI_COMPANY_ID: ${{ vars.SHELLUI_COMPANY_ID }}
+          SHELLUI_ADMIN_URL: ${{ vars.SHELLUI_ADMIN_URL }}
+          FILES_URL: ${{ vars.FILES_URL }}
+        run: |
+          missing=""
+          for name in SHELLUI_COMPANY_ID SHELLUI_ADMIN_URL FILES_URL; do
+            if [ -z "${!name}" ]; then
+              missing="$missing $name"
+            fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Image publish needs Actions variables:$missing."
+            exit 1
+          fi
+
+      - name: Decide latest tag
+        id: latest
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          latest=false
+          if [ "$PRERELEASE" = "true" ]; then
+            echo "Pre-release: latest stays where it is."
+          elif ! printf '%s' "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "$TAG is not a stable semver tag: latest stays where it is."
+          else
+            highest="$(timeout 60 gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" --jq '.[].ref' \
+              | sed 's#^refs/tags/##' \
+              | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' \
+              | sort -V | tail -n1)"
+            if [ -z "$highest" ]; then
+              echo "::error::No stable release tag found."
+              exit 1
+            fi
+            echo "Publishing $TAG, highest stable tag is $highest."
+            if [ "${TAG#v}" = "${highest#v}" ]; then
+              latest=true
+            fi
+          fi
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Docker metadata
+        id: meta
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5.10.0
+        with:
+          images: shellui/${{ github.event.repository.name }}
+          flavor: latest=false
+          tags: |
+            type=semver,pattern={{version}},value=${{ github.event.release.tag_name }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ github.event.release.tag_name }}
+            type=raw,value=latest,enable=${{ steps.latest.outputs.latest == 'true' }}
+
+      - name: Build and push
+        id: push
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          provenance: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            SHELLUI_COMPANY_ID=${{ vars.SHELLUI_COMPANY_ID }}
+            SHELLUI_ADMIN_URL=${{ vars.SHELLUI_ADMIN_URL }}
+            FILES_URL=${{ vars.FILES_URL }}
+            SHELLUI_ALLOWED_HOSTS=${{ vars.SHELLUI_ALLOWED_HOSTS }}
+
+      - name: Record image digest
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          if [ -z "$DIGEST" ]; then
+            echo "::error::The image push did not report a digest."
+            exit 1
+          fi
+          {
+            echo "### Image digest"
+            echo ""
+            echo "\`$DIGEST\`"
+          } >> "$GITHUB_STEP_SUMMARY"
