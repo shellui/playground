@@ -82,7 +82,16 @@ jobs:
       - name: Lint workflows
         shell: bash
         run: |
-          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
+          set -euo pipefail
+          # actionlint 1.7.12, release commit 914e7df21a07ef503a81201c76d2b11c789d3fca
+          version="1.7.12"
+          archive="actionlint_${version}_linux_amd64.tar.gz"
+          checksum="8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
+          url="https://github.com/rhysd/actionlint/releases/download/v${version}/${archive}"
+          curl -fsSL -o "${archive}" "${url}"
+          echo "${checksum}  ${archive}" | sha256sum -c -
+          tar -xzf "${archive}" actionlint
+          chmod +x ./actionlint
           ./actionlint -color
 
   plan:
