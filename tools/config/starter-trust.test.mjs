@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -209,8 +209,8 @@ function runGuard(args, env) {
 test('the deploy guard fails when any hosted variable is unset or empty', () => {
   const all = {
     SHELLUI_COMPANY_ID: '1',
-    SHELLUI_ADMIN_URL: 'https://admin.example.test',
-    FILES_URL: 'https://files.example.test',
+    SHELLUI_ADMIN_URL: 'https://admin.shellui.com',
+    FILES_URL: 'https://files.shellui.com',
   };
   assert.equal(runGuard(['env'], all).status, 0);
   for (const name of Object.keys(all)) {
@@ -228,8 +228,8 @@ test('the dist guard checks the built config against the variables', () => {
   const file = path.join(dir, 'shellui.config.json');
   const env = {
     SHELLUI_COMPANY_ID: '1',
-    SHELLUI_ADMIN_URL: 'https://admin.example.test',
-    FILES_URL: 'https://files.example.test',
+    SHELLUI_ADMIN_URL: 'https://admin.shellui.com',
+    FILES_URL: 'https://files.shellui.com',
   };
   const built = substitute(config, env);
   writeFileSync(file, JSON.stringify(built));
@@ -238,4 +238,68 @@ test('the dist guard checks the built config against the variables', () => {
   const result = runGuard(['dist', file], env);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /backend\.companyId/);
+});
+
+test('the dist guard rejects javascript, http, userinfo, and hosts off the allowlist', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'hosted-url-'));
+  const file = path.join(dir, 'shellui.config.json');
+  const base = {
+    SHELLUI_COMPANY_ID: '1',
+    SHELLUI_ADMIN_URL: 'https://admin.shellui.com',
+    FILES_URL: 'https://files.shellui.com',
+  };
+  const rejected = [
+    'javascript:',
+    'http://',
+    'http://files.shellui.com',
+    'https://user:pass@files.shellui.com',
+    'https://example.invalid',
+  ];
+  for (const filesUrl of rejected) {
+    const env = { ...base, FILES_URL: filesUrl };
+    writeFileSync(file, JSON.stringify(substitute(config, env)));
+    assert.equal(runGuard(['dist', file], env).status, 1, filesUrl);
+    assert.equal(runGuard(['env'], env).status, 1, `env ${filesUrl}`);
+  }
+  const admin = { ...base, SHELLUI_ADMIN_URL: 'javascript:' };
+  writeFileSync(file, JSON.stringify(substitute(config, admin)));
+  assert.equal(runGuard(['dist', file], admin).status, 1);
+
+  const identity = { ...base, SHELLUI_IDENTITY_URL: 'https://example.invalid' };
+  writeFileSync(file, JSON.stringify(substitute(config, identity)));
+  assert.equal(runGuard(['dist', file], identity).status, 1);
+  const identityOk = { ...base, SHELLUI_IDENTITY_URL: 'https://id.eu.shellui.com' };
+  writeFileSync(file, JSON.stringify(substitute(config, identityOk)));
+  assert.equal(runGuard(['dist', file], identityOk).status, 0);
+
+  const allowed = {
+    ...base,
+    FILES_URL: 'https://example.invalid',
+    SHELLUI_ALLOWED_HOSTS: 'example.invalid',
+  };
+  writeFileSync(file, JSON.stringify(substitute(config, allowed)));
+  assert.equal(runGuard(['dist', file], allowed).status, 0);
+});
+
+test('workflow uses values are commit SHAs', () => {
+  const dir = new URL('../../.github/workflows/', import.meta.url);
+  const files = readdirSync(dir).filter((name) => name.endsWith('.yml') || name.endsWith('.yaml'));
+  assert.ok(files.length >= 1);
+  const pinned = /@[0-9a-f]{40}$/;
+  let seen = 0;
+  for (const name of files) {
+    const text = readFileSync(new URL(name, dir), 'utf8');
+    assert.equal(text.includes('download-actionlint.bash'), false, name);
+    for (const line of text.split('\n')) {
+      const match = /^\s*-?\s*uses:\s*['"]?([^'"#\s]+)/.exec(line);
+      if (!match) continue;
+      seen += 1;
+      const uses = match[1];
+      if (uses.startsWith('./.github/actions/')) continue;
+      assert.match(uses, pinned, `${name}: ${uses}`);
+    }
+  }
+  assert.ok(seen > 0);
+  const desktop = readFileSync(new URL('desktop-macos.yml', dir), 'utf8');
+  assert.match(desktop, /sha256sum -c -/);
 });

@@ -25,17 +25,19 @@ jobs:
       SHELLUI_COMPANY_ID: ${{ vars.SHELLUI_COMPANY_ID }}
       SHELLUI_ADMIN_URL: ${{ vars.SHELLUI_ADMIN_URL }}
       FILES_URL: ${{ vars.FILES_URL }}
+      # Optional extra hosts. Official admin and Files hosts stay allowed.
+      SHELLUI_ALLOWED_HOSTS: ${{ vars.SHELLUI_ALLOWED_HOSTS }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
 
       - name: Install pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: '.nvmrc'
           cache: 'pnpm'
@@ -53,7 +55,7 @@ jobs:
         run: node tools/config/check-hosted-config.mjs dist
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v5
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: ./dist/web
 
@@ -66,4 +68,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
