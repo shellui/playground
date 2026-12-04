@@ -44,7 +44,7 @@ RUN pnpm build \
  && printf '%s\n' '{"type":"module"}' > /opt/shellui-auth-bff/package.json
 
 # nginx (uid 101) on port 8080. Node serves the auth host on 127.0.0.1:8090.
-FROM nginxinc/nginx-unprivileged:1.31-alpine-slim
+FROM nginxinc/nginx-unprivileged:1.31-alpine-slim@sha256:a8cb0f33d51fa107c96fd2bd3a71aaf564ec131e9d2bdf8700944f0ed8b170d7
 
 USER root
 RUN apk add --no-cache nodejs ca-certificates

@@ -23,7 +23,7 @@ See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog
 ### Security
 
 - The production image serves the shell and the demo app, and proxies `/api/auth/` to the Shellui auth host. The refresh token stays in the HttpOnly `shellui_refresh` cookie. The image sets `SHELLUI_BFF_SECURE_COOKIE=1`, so the cookie is `Secure`.
-- The image sends an enforced Content-Security-Policy from the Shellui CLI, including `frame-ancestors 'self'`, plus `nosniff`, a Referrer-Policy, and HSTS without preload.
+- The image sends an enforced Content-Security-Policy from the Shellui CLI, including `frame-ancestors 'self'` and `connect-src` for each service URL the shell fetches, plus `nosniff`, a Referrer-Policy, and HSTS without preload.
 
 ### Added
 

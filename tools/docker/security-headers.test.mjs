@@ -6,6 +6,7 @@ import { resolveShellCspHeaders } from '../../node_modules/@shellui/cli/src/util
 import {
   applyHostSecurity,
   enforcedPolicy,
+  fetchedServiceOrigins,
   nginxSnippet,
 } from '../../docker/write-security-headers.mjs';
 import { configProblems, documentProblems, sessionProblems } from './smoke.mjs';
@@ -18,6 +19,7 @@ test('the image policy is the enforced CLI policy', () => {
   const policy = enforcedPolicy(structuredClone(config));
   const expected = resolveShellCspHeaders(applyHostSecurity(structuredClone(config)), {
     useScriptHash: true,
+    connectSrc: fetchedServiceOrigins(config),
   })['Content-Security-Policy'];
   assert.equal(policy, expected);
   assert.match(policy, /frame-ancestors 'self'/);
@@ -29,6 +31,40 @@ test('the image policy is the enforced CLI policy', () => {
   assert.match(snippet, /Strict-Transport-Security "max-age=31536000"/);
   assert.equal(/preload/i.test(snippet), false);
   assert.match(snippet, /Content-Security-Policy "/);
+});
+
+test('connect-src includes every service URL the shell fetches', () => {
+  const config = {
+    backend: { type: 'shellui', url: 'https://id.eu.shellui.com' },
+    marketplace: {
+      url: 'https://marketplace.shellui.com',
+      apiUrl: 'https://api.marketplace.shellui.com',
+    },
+    aiService: {
+      url: 'https://ai.eu.shellui.com',
+      mcpUrl: 'https://ai.shellui.com/mcp',
+    },
+    storage: {
+      url: 'https://storage.eu.shellui.com',
+      filesUrl: 'https://files.shellui.com',
+    },
+    email: { url: 'https://email.eu.shellui.com' },
+    hosting: { url: 'https://eu.shellui.app' },
+  };
+  const policy = enforcedPolicy(structuredClone(config));
+  const connect = policy.split(';').find((part) => part.trim().startsWith('connect-src'));
+  for (const origin of [
+    'https://id.eu.shellui.com',
+    'https://api.marketplace.shellui.com',
+    'https://ai.eu.shellui.com',
+    'https://ai.shellui.com',
+    'https://storage.eu.shellui.com',
+  ]) {
+    assert.match(connect, new RegExp(origin.replaceAll('.', '\\.')));
+  }
+  assert.equal(connect.includes('https://files.shellui.com'), false);
+  assert.equal(connect.includes('https://email.eu.shellui.com'), false);
+  assert.equal(connect.includes('https://eu.shellui.app'), false);
 });
 
 test('an inline script hash from the built page is added', () => {

@@ -10,6 +10,31 @@ import { resolveShellCspHeaders } from '../node_modules/@shellui/cli/src/utils/c
 
 const HSTS = 'max-age=31536000';
 
+// Origins the shell parent fetches. Iframes stay on frame-src.
+const FETCHED_SERVICE_VALUES = [
+  (config) => config?.backend?.url,
+  (config) => config?.marketplace?.apiUrl,
+  (config) => config?.marketplace?.navigationCustomization?.apiUrl,
+  (config) => config?.aiService?.url,
+  (config) => config?.aiService?.mcpUrl,
+  (config) => config?.storage?.url,
+];
+
+function originOf(value) {
+  if (typeof value !== 'string' || value.trim() === '') return '';
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return '';
+    return url.origin;
+  } catch {
+    return '';
+  }
+}
+
+export function fetchedServiceOrigins(config) {
+  return [...new Set(FETCHED_SERVICE_VALUES.map((read) => originOf(read(config))).filter(Boolean))];
+}
+
 export function applyHostSecurity(config) {
   const security = config.security && typeof config.security === 'object' ? config.security : {};
   const bffAuth = security.bffAuth && typeof security.bffAuth === 'object' ? security.bffAuth : {};
@@ -30,8 +55,15 @@ function inlineScriptHashes(html) {
 }
 
 export function enforcedPolicy(config, documents = []) {
+  const serviceOrigins = fetchedServiceOrigins(config);
   applyHostSecurity(config);
-  const headers = resolveShellCspHeaders(config, { useScriptHash: true });
+  const configured = Array.isArray(config.security?.csp?.connectSrc)
+    ? config.security.csp.connectSrc
+    : [];
+  const headers = resolveShellCspHeaders(config, {
+    useScriptHash: true,
+    connectSrc: [...configured, ...serviceOrigins],
+  });
   let policy = headers['Content-Security-Policy'] ?? '';
   if (!policy.includes("frame-ancestors 'self'")) {
     throw new Error('CLI policy is missing frame-ancestors');
