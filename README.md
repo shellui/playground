@@ -32,6 +32,8 @@ The GitHub Pages deploy and the macOS disk image need three repository Actions v
 
 Local `pnpm start` and CI builds run without them.
 
+A GitHub release publishes the Docker image `shellui/playground`. The container serves the shell and the demo app on port 8080, and proxies `/api/auth/` to the Shellui auth host. Pushes to `main` still deploy GitHub Pages until DNS moves.
+
 ## Documentation
 
 - [Create a project](https://docs.shellui.com/quickstart/) and the [SDK reference](https://docs.shellui.com/sdk/) on docs.shellui.com
