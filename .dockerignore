@@ -1,0 +1,10 @@
+.git
+.github
+node_modules
+dist
+.shellui-desktop
+*.log
+.DS_Store
+docs
+README.md
+CHANGELOG.md

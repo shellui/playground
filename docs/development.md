@@ -78,6 +78,19 @@ Output (this is what GitHub Pages deploys):
 - `dist/web/` - shell
 - `dist/web/app/` - embedded app (`PLAYGROUND_APP_URL=/app`, Vite `base` `/app/`)
 
+## Production image
+
+The image serves that same build on port 8080. nginx proxies `/api/auth/` to the Shellui auth host, so the refresh token stays in the `shellui_refresh` cookie. GitHub Pages still deploys until DNS points at the image.
+
+```bash
+docker build -t playground .
+docker run --rm -p 8080:8080 playground
+```
+
+`GET /health` returns 200. Open `http://127.0.0.1:8080`. A published GitHub release pushes `shellui/playground` to Docker Hub.
+
+The image build reads `SHELLUI_COMPANY_ID`, `SHELLUI_ADMIN_URL`, and `FILES_URL`, the same names as GitHub Pages. Leave them empty for a local image. `SHELLUI_IDENTITY_URL` defaults to `https://id.eu.shellui.com`. `SHELLUI_BFF_SECURE_COOKIE=1` is set in the image, so the refresh cookie is `Secure`. Set it to `0` when you open the container over http.
+
 ## Project Structure
 
 ```
