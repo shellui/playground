@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # Node 26 no longer bundles corepack, so it is installed first.
-FROM node:26.13.1-alpine AS build
+FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS build
 
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 ENV HUSKY=0
@@ -38,6 +38,9 @@ RUN pnpm build \
     fi \
  && node docker/write-security-headers.mjs dist/web/shellui.config.json dist/security-headers.conf \
  && find dist/web -name '*.map' -delete \
+ && printf 'hidden\n' > dist/web/.hidden \
+ && mkdir -p dist/web/.well-known \
+ && printf 'ok\n' > dist/web/.well-known/security.txt \
  && mkdir -p /opt/shellui-auth-bff \
  && cp -L node_modules/@shellui/cli/src/utils/auth-bff-plugin.js /opt/shellui-auth-bff/auth-bff-plugin.js \
  && cp -L node_modules/@shellui/cli/src/utils/csp.js /opt/shellui-auth-bff/csp.js \

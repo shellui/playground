@@ -86,6 +86,8 @@ test('smoke checks require CSP, nosniff, Referrer-Policy, and HSTS', () => {
     'strict-transport-security': 'max-age=31536000',
   });
   assert.deepEqual(documentProblems('/', 200, headers), []);
+  assert.deepEqual(documentProblems('/assets/missing.js', 404, headers, 404), []);
+  assert.deepEqual(documentProblems('/health', 200, headers), []);
   headers.set('strict-transport-security', 'max-age=31536000; preload');
   assert.equal(documentProblems('/', 200, headers).length > 0, true);
 

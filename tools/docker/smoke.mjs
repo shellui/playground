@@ -5,9 +5,9 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export function documentProblems(route, status, headers) {
+export function documentProblems(route, status, headers, expectedStatus = 200) {
   const problems = [];
-  if (status !== 200) problems.push(`${route} status ${status}`);
+  if (status !== expectedStatus) problems.push(`${route} status ${status}`);
   const csp = headers.get('content-security-policy') ?? '';
   if (!csp.includes("frame-ancestors 'self'")) {
     problems.push(`${route} CSP missing frame-ancestors 'self'`);
@@ -58,17 +58,32 @@ async function get(url) {
 
 async function check(base) {
   const root = base.replace(/\/$/, '');
+  const problems = [];
+
   const health = await get(`${root}/health`);
   const healthBody = await health.text();
-  if (health.status !== 200 || !healthBody.startsWith('ok')) {
-    throw new Error(`/health status ${health.status}`);
-  }
+  if (!healthBody.startsWith('ok')) problems.push('/health body');
+  problems.push(...documentProblems('/health', health.status, health.headers));
 
-  const problems = [];
   for (const route of ['/', '/app/']) {
     const response = await get(`${root}${route}`);
     problems.push(...documentProblems(route, response.status, response.headers));
     await response.arrayBuffer();
+  }
+
+  const missing = await get(`${root}/assets/missing.js`);
+  problems.push(...documentProblems('/assets/missing.js', missing.status, missing.headers, 404));
+  await missing.arrayBuffer();
+
+  const hidden = await get(`${root}/.hidden`);
+  const hiddenBody = await hidden.text();
+  if (hidden.status !== 404 || hiddenBody.includes('hidden')) problems.push('/.hidden is served');
+  problems.push(...documentProblems('/.hidden', hidden.status, hidden.headers, 404));
+
+  const known = await get(`${root}/.well-known/security.txt`);
+  const knownBody = await known.text();
+  if (known.status !== 200 || !knownBody.startsWith('ok')) {
+    problems.push('/.well-known/security.txt is not served');
   }
 
   const session = await get(`${root}/api/auth/session`);
