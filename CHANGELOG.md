@@ -32,6 +32,7 @@ See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog
 ### Changed
 
 - GitHub Pages still deploys on pushes to `main`. The image is the host to use once DNS moves.
+- The image build runs the static site build on the runner's own platform, so the multi-arch publish does not build it under emulation.
 
 ## [0.6.6] - 2026-12-03
 
