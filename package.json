@@ -1,6 +1,6 @@
 {
   "name": "shellui-playground",
-  "version": "0.6.8",
+  "version": "0.6.9",
   "description": "A live demo of Shellui, deployed to GitHub Pages",
   "type": "module",
   "scripts": {
