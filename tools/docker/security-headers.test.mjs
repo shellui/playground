@@ -112,11 +112,11 @@ test('cacheProblems requires the expected Cache-Control and ETag', () => {
     'cache-control': 'public, max-age=31536000, immutable',
     etag: '"abc"',
   });
-  assert.deepEqual(cacheProblems('/assets/main.js', headers, 'public, max-age=31536000, immutable'), []);
-  assert.equal(
-    cacheProblems('/assets/main.js', headers, 'no-cache').length > 0,
-    true,
+  assert.deepEqual(
+    cacheProblems('/assets/main.js', headers, 'public, max-age=31536000, immutable'),
+    [],
   );
+  assert.equal(cacheProblems('/assets/main.js', headers, 'no-cache').length > 0, true);
   const noEtag = new Headers({ 'cache-control': 'no-cache' });
   assert.equal(cacheProblems('/', noEtag, 'no-cache').length > 0, true);
 });
