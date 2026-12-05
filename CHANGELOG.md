@@ -18,6 +18,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog-emoji/master/CHANGELOG.md
 -->
 
+## [0.6.8] - 2026-12-05
+
+### Fixed
+
+- Redirects from the image are relative, such as `/toaster` to `/toaster/`. Behind a TLS proxy they no longer point to `http` and port 8080, which broke pages in the shell.
+
 ## [0.6.7] - 2026-12-04
 
 ### Security
