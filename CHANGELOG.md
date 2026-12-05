@@ -18,6 +18,16 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog-emoji/master/CHANGELOG.md
 -->
 
+## [0.6.10] - 2026-12-05
+
+### Changed
+
+- The playground uses `@shellui/cli`, `@shellui/core`, and `@shellui/sdk` 0.10.0.
+
+### Fixed
+
+- A missing file, such as `/assets/x.js` or `/app/assets/x.js`, returns 404 with `Cache-Control: no-cache`, so browsers and proxies don't keep the error. Files that exist keep their cache headers.
+
 ## [0.6.9] - 2026-12-05
 
 ### Changed

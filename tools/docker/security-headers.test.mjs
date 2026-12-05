@@ -119,4 +119,5 @@ test('cacheProblems requires the expected Cache-Control and ETag', () => {
   assert.equal(cacheProblems('/assets/main.js', headers, 'no-cache').length > 0, true);
   const noEtag = new Headers({ 'cache-control': 'no-cache' });
   assert.equal(cacheProblems('/', noEtag, 'no-cache').length > 0, true);
+  assert.deepEqual(cacheProblems('/x.js', noEtag, 'no-cache', { requireEtag: false }), []);
 });

@@ -108,13 +108,13 @@ async function check(base) {
     problems.push(`/app redirect is cached for too long: ${folderCache}`);
   }
 
-  const missing = await get(`${root}/assets/missing.js`);
-  problems.push(...documentProblems('/assets/missing.js', missing.status, missing.headers, 404));
-  const missingCache = missing.headers.get('cache-control') ?? '';
-  if (/max-age=31536000|immutable/i.test(missingCache)) {
-    problems.push(`/assets/missing.js 404 is cached for too long: ${missingCache}`);
+  // A missing file must not be cached, so a later deploy can add it.
+  for (const route of ['/assets/missing.js', '/app/assets/missing.js']) {
+    const missing = await get(`${root}${route}`);
+    problems.push(...documentProblems(route, missing.status, missing.headers, 404));
+    problems.push(...cacheProblems(route, missing.headers, 'no-cache', { requireEtag: false }));
+    await missing.arrayBuffer();
   }
-  await missing.arrayBuffer();
 
   const favicon = await get(`${root}/favicon.ico`);
   problems.push(...documentProblems('/favicon.ico', favicon.status, favicon.headers));
