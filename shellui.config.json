@@ -203,7 +203,7 @@
   "aiService": { "url": "https://ai.eu.shellui.com" },
   "port": 4000,
   "title": "Shellui",
-  "version": "0.6.8",
+  "version": "0.6.9",
   "favicon": "/favicon.png",
   "appIcon": "/app-icon.svg",
   "logo": "/logo.svg",

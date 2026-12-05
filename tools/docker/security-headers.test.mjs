@@ -9,7 +9,7 @@ import {
   fetchedServiceOrigins,
   nginxSnippet,
 } from '../../docker/write-security-headers.mjs';
-import { configProblems, documentProblems, sessionProblems } from './smoke.mjs';
+import { cacheProblems, configProblems, documentProblems, sessionProblems } from './smoke.mjs';
 
 test('the image policy is the enforced CLI policy', () => {
   const config = {
@@ -105,4 +105,18 @@ test('smoke checks require CSP, nosniff, Referrer-Policy, and HSTS', () => {
       .length > 0,
     true,
   );
+});
+
+test('cacheProblems requires the expected Cache-Control and ETag', () => {
+  const headers = new Headers({
+    'cache-control': 'public, max-age=31536000, immutable',
+    etag: '"abc"',
+  });
+  assert.deepEqual(
+    cacheProblems('/assets/main.js', headers, 'public, max-age=31536000, immutable'),
+    [],
+  );
+  assert.equal(cacheProblems('/assets/main.js', headers, 'no-cache').length > 0, true);
+  const noEtag = new Headers({ 'cache-control': 'no-cache' });
+  assert.equal(cacheProblems('/', noEtag, 'no-cache').length > 0, true);
 });

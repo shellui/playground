@@ -25,6 +25,18 @@ export function documentProblems(route, status, headers, expectedStatus = 200) {
   return problems;
 }
 
+export function cacheProblems(route, headers, expected, { requireEtag = true } = {}) {
+  const problems = [];
+  const value = headers.get('cache-control') ?? '';
+  if (value.toLowerCase() !== expected.toLowerCase()) {
+    problems.push(`${route} Cache-Control is ${value || 'missing'}, expected ${expected}`);
+  }
+  if (requireEtag && !headers.get('etag')) {
+    problems.push(`${route} missing ETag`);
+  }
+  return problems;
+}
+
 export function sessionProblems(status, contentType, body) {
   const problems = [];
   if (status !== 200) problems.push(`session status ${status}`);
@@ -68,7 +80,21 @@ async function check(base) {
   for (const route of ['/', '/app/']) {
     const response = await get(`${root}${route}`);
     problems.push(...documentProblems(route, response.status, response.headers));
-    await response.arrayBuffer();
+    problems.push(...cacheProblems(route, response.headers, 'no-cache'));
+    const html = await response.text();
+    if (route === '/') {
+      const asset = html.match(/src="(\/assets\/[^"]+)"/);
+      if (!asset) {
+        problems.push('homepage has no /assets/ script to check cache headers');
+      } else {
+        const assetResponse = await get(`${root}${asset[1]}`);
+        problems.push(...documentProblems(asset[1], assetResponse.status, assetResponse.headers));
+        problems.push(
+          ...cacheProblems(asset[1], assetResponse.headers, 'public, max-age=31536000, immutable'),
+        );
+        await assetResponse.arrayBuffer();
+      }
+    }
   }
 
   // A folder without a trailing slash redirects. The Location must stay relative, or the
@@ -77,10 +103,29 @@ async function check(base) {
   if (folder.status !== 301 || folder.headers.get('location') !== '/app/') {
     problems.push(`/app redirect is ${folder.status} ${folder.headers.get('location')}`);
   }
+  const folderCache = folder.headers.get('cache-control') ?? '';
+  if (/max-age=31536000|immutable/i.test(folderCache)) {
+    problems.push(`/app redirect is cached for too long: ${folderCache}`);
+  }
 
   const missing = await get(`${root}/assets/missing.js`);
   problems.push(...documentProblems('/assets/missing.js', missing.status, missing.headers, 404));
+  const missingCache = missing.headers.get('cache-control') ?? '';
+  if (/max-age=31536000|immutable/i.test(missingCache)) {
+    problems.push(`/assets/missing.js 404 is cached for too long: ${missingCache}`);
+  }
   await missing.arrayBuffer();
+
+  const favicon = await get(`${root}/favicon.ico`);
+  problems.push(...documentProblems('/favicon.ico', favicon.status, favicon.headers));
+  problems.push(
+    ...cacheProblems(
+      '/favicon.ico',
+      favicon.headers,
+      'public, max-age=86400, stale-while-revalidate=604800',
+    ),
+  );
+  await favicon.arrayBuffer();
 
   const hidden = await get(`${root}/.hidden`);
   const hiddenBody = await hidden.text();
@@ -99,8 +144,24 @@ async function check(base) {
   problems.push(...sessionProblems(session.status, sessionType, sessionBody));
 
   const configResponse = await get(`${root}/shellui.config.json`);
+  problems.push(
+    ...documentProblems('/shellui.config.json', configResponse.status, configResponse.headers),
+  );
+  problems.push(...cacheProblems('/shellui.config.json', configResponse.headers, 'no-cache'));
   const config = await configResponse.json();
   problems.push(...configProblems(config));
+
+  const manifest = await get(`${root}/site.webmanifest`);
+  if (manifest.status === 200) {
+    problems.push(...cacheProblems('/site.webmanifest', manifest.headers, 'no-cache'));
+  }
+  await manifest.arrayBuffer();
+
+  const worker = await get(`${root}/sw.js`);
+  if (worker.status === 200) {
+    problems.push(...cacheProblems('/sw.js', worker.headers, 'no-cache'));
+  }
+  await worker.arrayBuffer();
 
   if (problems.length > 0) {
     throw new Error(problems.join('\n'));
