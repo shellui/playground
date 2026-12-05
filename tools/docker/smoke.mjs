@@ -43,11 +43,11 @@ export function configProblems(config) {
   return problems;
 }
 
-async function get(url) {
+async function get(url, options) {
   let last;
   for (let attempt = 0; attempt < 40; attempt += 1) {
     try {
-      return await fetch(url);
+      return await fetch(url, options);
     } catch (error) {
       last = error;
       await new Promise((resolve) => setTimeout(resolve, 500));
@@ -69,6 +69,13 @@ async function check(base) {
     const response = await get(`${root}${route}`);
     problems.push(...documentProblems(route, response.status, response.headers));
     await response.arrayBuffer();
+  }
+
+  // A folder without a trailing slash redirects. The Location must stay relative, or the
+  // proxy in front sends visitors to http and the internal port.
+  const folder = await get(`${root}/app`, { redirect: 'manual' });
+  if (folder.status !== 301 || folder.headers.get('location') !== '/app/') {
+    problems.push(`/app redirect is ${folder.status} ${folder.headers.get('location')}`);
   }
 
   const missing = await get(`${root}/assets/missing.js`);

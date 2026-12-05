@@ -80,7 +80,7 @@ Output (this is what GitHub Pages deploys):
 
 ## Production image
 
-The image serves that same build on port 8080. nginx proxies `/api/auth/` to the Shellui auth host, so the refresh token stays in the `shellui_refresh` cookie. GitHub Pages still deploys until DNS points at the image.
+The image serves that same build on port 8080. nginx proxies `/api/auth/` to the Shellui auth host, so the refresh token stays in the `shellui_refresh` cookie. GitHub Pages still deploys until DNS points at the image. Redirects use relative `Location` headers (`absolute_redirect off`), so a TLS proxy in front keeps `https` and the public host.
 
 ```bash
 docker build -t playground .
