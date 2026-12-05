@@ -20,6 +20,10 @@ See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog
 
 ## [Unreleased]
 
+### Changed
+
+- nginx caches hashed files under `/assets/` and `/app/assets/` for one year as `immutable`. Unhashed favicon and logo files use `public, max-age=86400, stale-while-revalidate=604800`. HTML, `shellui.config.json`, `site.webmanifest`, and `sw.js` keep `no-cache` and ETag so deploys show up after a revalidation.
+
 ### Fixed
 
 - Redirects from the image are relative, such as `/toaster` to `/toaster/`. Behind a TLS proxy they no longer point to `http` and port 8080, which broke pages in the shell.
