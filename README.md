@@ -22,7 +22,7 @@ Open [http://localhost:4000](http://localhost:4000). One command starts the app 
 
 ## Deploy variables
 
-The GitHub Pages deploy and the macOS disk image need three repository Actions variables, and stop when one is missing:
+The Docker image publish and the macOS disk image each need three repository Actions variables, and each build stops when one is missing:
 
 | Variable             | What it is                                      |
 | -------------------- | ----------------------------------------------- |
@@ -32,13 +32,17 @@ The GitHub Pages deploy and the macOS disk image need three repository Actions v
 
 Local `pnpm start` and CI builds run without them.
 
-A GitHub release publishes the Docker image `shellui/playground`. The container serves the shell and the demo app on port 8080, and proxies `/api/auth/` to the Shellui auth host. Pushes to `main` still deploy GitHub Pages until DNS moves.
+A GitHub release publishes the Docker image `shellui/playground`. The VPS runs that image in Coolify, and Caddy serves it at [playground.shellui.com](https://playground.shellui.com). The container serves the shell and the demo app on port 8080, and proxies `/api/auth/` to the Shellui auth host.
+
+The image writes a JSON access log without the query string, the Referer header, or the full client IP. Set `SHELLUI_ACCESS_LOG_SYSLOG_ADDRESS` to `host:port` to send the access log and the error log to UDP syslog for SigNoz. The error log tag is `playground` and the level is `warn`. stderr gets no error log.
+
+With the address unset, the access line goes to stdout and the error log goes to stderr at `crit`. An error line keeps the request line, its query string, the Referer header, and the upstream URL. The [development notes](docs/development.md#access-and-error-logs) describe the fields.
 
 ## Documentation
 
 - [Create a project](https://docs.shellui.com/quickstart/) and the [SDK reference](https://docs.shellui.com/sdk/) on docs.shellui.com
 - [Desktop apps with Tauri](https://docs.shellui.com/tauri/)
-- [Development notes](docs/development.md): scripts, production build and the macOS disk image
+- [Development notes](docs/development.md): scripts, production build, the macOS disk image and the Docker image on the VPS
 - [CHANGELOG.md](CHANGELOG.md)
 
 ## Development
@@ -48,7 +52,7 @@ pnpm build        # shell in dist/web/, app in dist/web/app/
 pnpm format:check
 ```
 
-Every push to `main` builds and deploys `dist/web/` to GitHub Pages.
+`pnpm build` writes the production site to `dist/web/`. The VPS serves the published Docker image.
 
 ## Test Shellui Marketplace locally
 

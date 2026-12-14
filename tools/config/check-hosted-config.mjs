@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Guard for the Pages deploy. The starter leaves the company, admin app and files app
-// unset, so a deploy must fail instead of publishing a playground without them.
+// Guard for hosted builds (the Docker image and the macOS disk image). The starter
+// leaves the company, admin app and files app unset, so a hosted build must fail
+// instead of publishing a playground without them.
 // SHELLUI_ADMIN_URL must be https, without userinfo, on admin.shellui.com.
 // FILES_URL must be https, without userinfo, on files.shellui.com.
 // SHELLUI_ALLOWED_HOSTS (comma-separated) adds hosts.
@@ -59,7 +60,7 @@ function identityError() {
 if (mode === 'env') {
   const missing = NAMES.filter((name) => !process.env[name]);
   if (missing.length > 0) {
-    fail(`Pages deploy needs Actions variables: ${missing.join(' ')}.`);
+    fail(`Hosted build needs Actions variables: ${missing.join(' ')}.`);
   }
   const problems = APP_URLS.map(([name, , host]) =>
     hostedUrlError(name, process.env[name], host),

@@ -1,7 +1,7 @@
 {
   "name": "shellui-playground",
-  "version": "0.6.10",
-  "description": "A live demo of Shellui, deployed to GitHub Pages",
+  "version": "0.6.11",
+  "description": "A live demo of Shellui, served as a Docker image on the VPS",
   "type": "module",
   "scripts": {
     "start": "shellui start",
@@ -14,7 +14,7 @@
     "serve:dist": "node tools/serve/serve.js",
     "format": "pnpm exec prettier --write .",
     "format:check": "pnpm exec prettier --check .",
-    "test": "node --test tools/config/starter-trust.test.mjs tools/docker/bff-session.test.mjs tools/docker/security-headers.test.mjs",
+    "test": "node --test tools/config/starter-trust.test.mjs tools/docker/bff-session.test.mjs tools/docker/security-headers.test.mjs tools/docker/access-log.test.mjs",
     "prepare": "husky",
     "legal:sync": "node tools/legal/sync-legal.mjs",
     "legal:check": "node tools/legal/sync-legal.mjs --check"

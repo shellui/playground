@@ -56,8 +56,11 @@ USER nginx
 ENV SHELLUI_BFF_SECURE_COOKIE=1 \
     SHELLUI_CONFIG_PATH=/usr/share/nginx/html/shellui.config.json
 
+ENV SHELLUI_ACCESS_LOG_SYSLOG_TAG=playground
+
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /src/dist/security-headers.conf /etc/nginx/snippets/security-headers.conf
+COPY docker/45-shellui-access-log.sh /docker-entrypoint.d/45-shellui-access-log.sh
 COPY docker/50-shellui-auth-bff.sh /docker-entrypoint.d/50-shellui-auth-bff.sh
 
 USER root
@@ -67,12 +70,26 @@ COPY --from=build --chown=root:root /opt/shellui-auth-bff/auth-bff-plugin.js /op
 COPY --from=build --chown=root:root /opt/shellui-auth-bff/csp.js /opt/shellui-auth-bff/csp.js
 COPY --from=build --chown=root:root /opt/shellui-auth-bff/package.json /opt/shellui-auth-bff/package.json
 RUN chown root:root /opt/shellui-auth-bff \
- && chmod 755 /opt/shellui-auth-bff /opt/shellui-auth-bff/supervise.sh /docker-entrypoint.d/50-shellui-auth-bff.sh \
+ && chmod 755 /opt/shellui-auth-bff /opt/shellui-auth-bff/supervise.sh \
+    /docker-entrypoint.d/45-shellui-access-log.sh /docker-entrypoint.d/50-shellui-auth-bff.sh \
  && chmod 644 /opt/shellui-auth-bff/server.mjs /opt/shellui-auth-bff/auth-bff-plugin.js \
-    /opt/shellui-auth-bff/csp.js /opt/shellui-auth-bff/package.json
+    /opt/shellui-auth-bff/csp.js /opt/shellui-auth-bff/package.json \
+ && { grep -q '^error_log' /etc/nginx/nginx.conf \
+      && [ "$(grep -c '^error_log' /etc/nginx/nginx.conf)" = 1 ] \
+      || { echo 'expected exactly one error_log in /etc/nginx/nginx.conf' >&2; \
+           grep -n 'error_log' /etc/nginx/nginx.conf >&2 || true; exit 1; }; } \
+ && sed -i 's|^error_log[[:space:]].*|include /tmp/shellui-error-log.conf;|' /etc/nginx/nginx.conf \
+ && grep -q '^include /tmp/shellui-error-log.conf;$' /etc/nginx/nginx.conf \
+ && ! grep -q '^error_log' /etc/nginx/nginx.conf \
+ && printf '%s\n' 'access_log /dev/stdout shellui_access;' > /tmp/shellui-access-log.conf \
+ && printf '%s\n' 'error_log stderr crit;' > /tmp/shellui-error-log.conf \
+ && chown 101:101 /tmp/shellui-access-log.conf /tmp/shellui-error-log.conf \
+ && chmod 644 /tmp/shellui-access-log.conf /tmp/shellui-error-log.conf
 USER nginx
 
 COPY --from=build --chown=101:101 /src/dist/web /usr/share/nginx/html
+
+RUN nginx -t
 
 EXPOSE 8080
 
