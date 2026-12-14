@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Privacy checks for the playground image access log.
+// Privacy checks for the playground image logs.
 // stdout: the JSON line keeps a truncated client IP and drops the query string.
 // syslog: that line goes to UDP only, with no access line on stdout.
+// An upstream 502 error line goes to that same syslog sink, not stdout or stderr.
 import { execFile } from 'node:child_process';
 import dgram from 'node:dgram';
 import http from 'node:http';
@@ -13,6 +14,13 @@ export const QUERY_SECRET = 'SECRET';
 export const REFERER = 'https://login.example/callback?code=REFQUERYVALUE';
 export const REFERER_QUERY = 'REFQUERYVALUE';
 export const ACCESS_PATH = `/?token=${QUERY_SECRET}`;
+export const ERROR_PROBE = 'ERR502PROBE';
+
+const ACCESS_HEADERS = {
+  'X-Forwarded-For': FULL_IP,
+  Referer: REFERER,
+  'User-Agent': 'playground-access-log-smoke',
+};
 
 const LEAKS = [FULL_IP, QUERY_SECRET, REFERER, REFERER_QUERY];
 
@@ -101,16 +109,27 @@ export function syslogPayloadProblems(text) {
   return problems;
 }
 
-function request(url) {
+export function errorLineProblems({ status, payload, stdout, stderr }) {
+  const problems = [];
+  if (status !== 502) problems.push(`upstream status is ${status}, expected 502`);
+  const lines = payload.split('\n').filter((line) => line.includes(ERROR_PROBE));
+  if (lines.length === 0) problems.push('syslog has no error line for the upstream 502');
+  for (const line of lines) {
+    if (!line.includes('[error]')) problems.push('syslog error line is missing [error]');
+    if (!line.includes('upstream')) problems.push('syslog error line does not mention upstream');
+    if (!line.includes('playground')) problems.push('syslog error line tag is not playground');
+  }
+  if (stdout.includes(ERROR_PROBE)) problems.push('stdout has the upstream error line');
+  if (stderr.includes(ERROR_PROBE)) problems.push('stderr has the upstream error line');
+  return problems;
+}
+
+function request(url, headers = ACCESS_HEADERS) {
   return new Promise((resolve, reject) => {
     const req = http.request(
       url,
       {
-        headers: {
-          'X-Forwarded-For': FULL_IP,
-          Referer: REFERER,
-          'User-Agent': 'playground-access-log-smoke',
-        },
+        headers,
       },
       (res) => {
         res.resume();
@@ -122,13 +141,17 @@ function request(url) {
   });
 }
 
-async function dockerLogs(name) {
+async function dockerLogStreams(name) {
   try {
-    const { stdout, stderr } = await exec('docker', ['logs', name]);
-    return `${stdout}${stderr}`;
+    return await exec('docker', ['logs', name]);
   } catch (error) {
-    return `${error.stdout || ''}${error.stderr || ''}`;
+    return { stdout: error.stdout || '', stderr: error.stderr || '' };
   }
+}
+
+async function dockerLogs(name) {
+  const { stdout, stderr } = await dockerLogStreams(name);
+  return `${stdout}${stderr}`;
 }
 
 async function waitForHttp(url) {
@@ -165,6 +188,11 @@ async function checkStdout(base, container) {
   if (sinkText !== 'access_log /dev/stdout shellui_access;') {
     problems.push(`access log sink is ${sinkText || 'empty'}`);
   }
+  const errorSink = await exec('docker', ['exec', container, 'cat', '/tmp/shellui-error-log.conf']);
+  const errorSinkText = errorSink.stdout.trim();
+  if (errorSinkText !== 'error_log stderr crit;') {
+    problems.push(`error log sink is ${errorSinkText || 'empty'}`);
+  }
   if (problems.length > 0) {
     throw new Error(`${problems.join('\n')}\n--- stdout ---\n${text}`);
   }
@@ -198,6 +226,76 @@ function openSyslogSocket() {
 
 async function removeSyslogFixtures() {
   await exec('docker', ['rm', '-f', 'playground-syslog']).catch(() => {});
+}
+
+// Stop the auth host so /api/auth/ has no upstream. Skip this shell: its
+// command line also contains those names.
+const STOP_AUTH_HOST = [
+  'self=$$',
+  'for dir in /proc/[0-9]*; do',
+  '  pid=${dir##*/}',
+  '  [ "$pid" = "$self" ] && continue',
+  '  if grep -aqF supervise.sh "$dir/cmdline" 2>/dev/null; then',
+  '    kill "$pid" 2>/dev/null || true',
+  '  fi',
+  'done',
+  'for dir in /proc/[0-9]*; do',
+  '  pid=${dir##*/}',
+  '  [ "$pid" = "$self" ] && continue',
+  '  if grep -aqF server.mjs "$dir/cmdline" 2>/dev/null; then',
+  '    kill "$pid" 2>/dev/null || true',
+  '  fi',
+  'done',
+].join('\n');
+
+async function checkUpstreamError(base, syslog) {
+  await exec('docker', ['exec', 'playground-syslog', 'sh', '-c', STOP_AUTH_HOST]);
+  const url = new URL(`/api/auth/session?probe=${ERROR_PROBE}`, base);
+  let status = 0;
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    try {
+      status = await request(url, { 'User-Agent': 'playground-error-log-smoke' });
+    } catch {
+      status = 0;
+    }
+    if (status === 502) break;
+    await sleep(100);
+  }
+  let payload = '';
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    payload = syslog.messages.join('\n');
+    if (payload.includes(ERROR_PROBE)) break;
+    await sleep(250);
+  }
+  const logs = await dockerLogStreams('playground-syslog');
+  const problems = errorLineProblems({
+    status,
+    payload,
+    stdout: logs.stdout || '',
+    stderr: logs.stderr || '',
+  });
+  if (problems.length > 0) {
+    let processes = '';
+    try {
+      const listed = await exec('docker', ['exec', 'playground-syslog', 'ps', 'w']);
+      processes = listed.stdout || '';
+    } catch (error) {
+      processes = `${error.stdout || ''}${error.stderr || ''}`;
+    }
+    throw new Error(
+      [
+        problems.join('\n'),
+        '--- syslog ---',
+        payload,
+        '--- stdout ---',
+        logs.stdout || '',
+        '--- stderr ---',
+        logs.stderr || '',
+        '--- ps ---',
+        processes,
+      ].join('\n'),
+    );
+  }
 }
 
 async function checkSyslog(image) {
@@ -250,12 +348,29 @@ async function checkSyslog(image) {
       problems.push(`access log sink is ${sinkText || 'empty'}`);
     }
     if (sinkText.includes('/dev/stdout')) problems.push('syslog mode still configures stdout');
+    const errorSink = await exec('docker', [
+      'exec',
+      'playground-syslog',
+      'cat',
+      '/tmp/shellui-error-log.conf',
+    ]);
+    const errorSinkText = errorSink.stdout.trim();
+    const errorSinkExpected = [
+      `error_log syslog:server=${address},tag=playground warn;`,
+      'error_log /dev/null emerg;',
+    ].join('\n');
+    if (errorSinkText !== errorSinkExpected) {
+      problems.push(`error log sink is ${errorSinkText || 'empty'}`);
+    }
+    if (errorSinkText.includes('stderr')) problems.push('syslog mode still configures stderr');
     if (problems.length > 0) {
       throw new Error(
         `${problems.join('\n')}\n--- syslog ---\n${payload}\n--- stdout ---\n${stdout}`,
       );
     }
     console.log(`syslog access log ok at ${base}`);
+    await checkUpstreamError(base, syslog);
+    console.log(`syslog error log ok at ${base}`);
     ok = true;
   } catch (error) {
     if (!String(error.message).includes('--- stdout ---')) {
