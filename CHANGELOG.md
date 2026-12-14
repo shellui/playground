@@ -18,6 +18,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog-emoji/master/CHANGELOG.md
 -->
 
+## [Unreleased]
+
+### Removed
+
+- GitHub Pages deployment. playground.shellui.com serves the Docker image `shellui/playground` on the VPS (Caddy and Coolify).
+
 ## [0.6.10] - 2026-12-05
 
 ### Changed

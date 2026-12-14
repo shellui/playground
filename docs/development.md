@@ -22,7 +22,7 @@ Publish a GitHub release on a version tag such as `v0.4.0`, or push that tag you
 
 To build without publishing a release, open the Actions tab, choose **Desktop macOS**, and run the workflow on your branch. Download the `Playground-macos-universal` artifact. That artifact is the disk image.
 
-The disk image contains the Shellui shell and the React playground. `vite build` writes the playground to `dist/web/app` (Vite `base` `/app/`). Navigation opens that build because the workflow sets `PLAYGROUND_APP_URL=/app` and `DOTENV_CONFIG_PATH=.env.prod`, the same values `pnpm build` and `pnpm build:desktop` load from [`.env.prod`](../.env.prod). That file also supplies `WEBSITE_URL` and `DOCS_URL`. It leaves `SHELLUI_COMPANY_ID`, `SHELLUI_ADMIN_URL`, and `FILES_URL` unset. The disk image job reads those three from Actions variables, the same names as GitHub Pages, and stops if one is unset. Without `PLAYGROUND_APP_URL=/app`, navigation falls back to `http://localhost:5173` and the window never shows the bundled app.
+The disk image contains the Shellui shell and the React playground. `vite build` writes the playground to `dist/web/app` (Vite `base` `/app/`). Navigation opens that build because the workflow sets `PLAYGROUND_APP_URL=/app` and `DOTENV_CONFIG_PATH=.env.prod`, the same values `pnpm build` and `pnpm build:desktop` load from [`.env.prod`](../.env.prod). That file also supplies `WEBSITE_URL` and `DOCS_URL`. It leaves `SHELLUI_COMPANY_ID`, `SHELLUI_ADMIN_URL`, and `FILES_URL` unset. The disk image job reads those three from Actions variables, the same names as the Docker image publish, and stops if one is unset. Without `PLAYGROUND_APP_URL=/app`, navigation falls back to `http://localhost:5173` and the window never shows the bundled app.
 
 The disk image is unsigned, so Gatekeeper blocks the first open:
 
@@ -57,13 +57,15 @@ When every secret above is present, the same workflow signs and notarizes the di
 | `pnpm build`         | `shellui build` then `vite build` (production env from [`.env.prod`](../.env.prod)) |
 | `pnpm build:sdk`     | Rebuild `@shellui/sdk` in the sibling `../shellui` monorepo                         |
 | `pnpm preview`       | Vite preview of the app                                                             |
-| `pnpm serve:dist`    | Serve the GitHub Pages artifact from `dist/web/` locally                            |
+| `pnpm serve:dist`    | Serve the production build from `dist/web/` locally                                 |
 
 `pnpm build` loads [`.env.prod`](../.env.prod) (via `DOTENV_CONFIG_PATH`) so navigation URLs in `shellui.config.json` resolve to production values (`${PLAYGROUND_APP_URL}`, `${WEBSITE_URL}`, `${DOCS_URL}`). Local `pnpm start` keeps the `${VAR:-default}` localhost defaults unless you set them in `.env`.
 
 Leave `SHELLUI_COMPANY_ID`, `SHELLUI_ADMIN_URL`, and `FILES_URL` unset in the starter. The admin URL stays empty. The Files item keeps `safeForAuthToken`, but its URL and `storage.filesUrl` stay empty until you set `FILES_URL`. Setting `FILES_URL` points the Files item at that app, and the shell shares the access token with that origin.
 
-GitHub Pages and the macOS disk image read the same three Actions variables (repository Settings, Secrets and variables, Actions, Variables). Both stop when any of them is unset or empty: the Pages workflow runs `node tools/config/check-hosted-config.mjs env` before the build and `... dist` after it, which compares `dist/web/shellui.config.json` with the variables. CI builds on pull requests do not need the variables.
+The Docker image publish and the macOS disk image read the same three Actions variables (repository Settings, Secrets and variables, Actions, Variables). Both stop when any of them is unset or empty.
+
+When any of the three is set, the image build runs `node tools/config/check-hosted-config.mjs env` and then `... dist`, which compares `dist/web/shellui.config.json` with the variables. The disk image job runs `... dist` after the build. CI builds on pull requests do not need the variables.
 
 `pnpm start:desktop` and `pnpm build:desktop` first write `.shellui-desktop/shellui.config.json` with the marketplace off and set `SHELLUI_CONFIG` to it, because the desktop app does not include the marketplace. The disk image workflow does the same. How to test Shellui Marketplace against [marketplace](https://github.com/shellui/marketplace) and [marketplace-service](https://github.com/shellui/marketplace-service) is in the [README](../README.md#test-shellui-marketplace-locally).
 
@@ -73,14 +75,14 @@ GitHub Pages and the macOS disk image read the same three Actions variables (rep
 pnpm build
 ```
 
-Output (this is what GitHub Pages deploys):
+Output (the Docker image serves this build):
 
 - `dist/web/` - shell
 - `dist/web/app/` - embedded app (`PLAYGROUND_APP_URL=/app`, Vite `base` `/app/`)
 
 ## Production image
 
-The image serves that same build on port 8080. nginx proxies `/api/auth/` to the Shellui auth host, so the refresh token stays in the `shellui_refresh` cookie. GitHub Pages still deploys until DNS points at the image. Redirects use relative `Location` headers (`absolute_redirect off`), so a TLS proxy in front keeps `https` and the public host.
+The image serves that same build on port 8080. nginx proxies `/api/auth/` to the Shellui auth host, so the refresh token stays in the `shellui_refresh` cookie. The VPS runs this image in Coolify, and Caddy serves it at playground.shellui.com. Redirects use relative `Location` headers (`absolute_redirect off`), so a TLS proxy in front keeps `https` and the public host.
 
 ```bash
 docker build -t playground .
@@ -89,7 +91,7 @@ docker run --rm -p 8080:8080 playground
 
 `GET /health` returns 200. Open `http://127.0.0.1:8080`. A published GitHub release pushes `shellui/playground` to Docker Hub.
 
-The image build reads `SHELLUI_COMPANY_ID`, `SHELLUI_ADMIN_URL`, and `FILES_URL`, the same names as GitHub Pages. Leave them empty for a local image. `SHELLUI_IDENTITY_URL` defaults to `https://id.eu.shellui.com`. `SHELLUI_BFF_SECURE_COOKIE=1` is set in the image, so the refresh cookie is `Secure`. Set it to `0` when you open the container over http.
+The image build reads `SHELLUI_COMPANY_ID`, `SHELLUI_ADMIN_URL`, and `FILES_URL`, the same names as the disk image. Leave them empty for a local image. `SHELLUI_IDENTITY_URL` defaults to `https://id.eu.shellui.com`. `SHELLUI_BFF_SECURE_COOKIE=1` is set in the image, so the refresh cookie is `Secure`. Set it to `0` when you open the container over http.
 
 ## Project Structure
 
@@ -104,6 +106,6 @@ public/                 # App public assets
 dist/web/               # Production output (gitignored)
 ```
 
-## Deploy to GitHub Pages
+## Deploy to the VPS
 
-Push to `main` and the GitHub Actions workflow will `pnpm install`, `pnpm build`, and deploy `dist/web/`.
+A GitHub release publishes the Docker image `shellui/playground` to Docker Hub. The VPS runs that image in Coolify. Caddy serves it at playground.shellui.com. The container listens on port 8080.
