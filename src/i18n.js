@@ -125,7 +125,7 @@ const resources = {
           docs: 'Create your own project',
           docsBody: 'Quickstart on docs.shellui.com',
         },
-        foot: 'Every push to <code>main</code> deploys this playground to GitHub Pages.',
+        foot: 'A GitHub release publishes <code>shellui/playground</code>. The VPS serves that image.',
         mode: {
           light: 'Light',
           dark: 'Dark',
@@ -260,7 +260,7 @@ const resources = {
           docs: 'Créer votre projet',
           docsBody: 'Démarrage sur docs.shellui.com',
         },
-        foot: 'Chaque push sur <code>main</code> déploie ce playground sur GitHub Pages.',
+        foot: 'Une release GitHub publie <code>shellui/playground</code>. Le VPS sert cette image.',
         mode: {
           light: 'Clair',
           dark: 'Sombre',

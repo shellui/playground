@@ -77,7 +77,7 @@ runs:
         done
         if [ -n "${missing}" ]; then
           echo "::error::Disk image build needs Actions variables:${missing}."
-          echo "Set SHELLUI_COMPANY_ID, SHELLUI_ADMIN_URL, and FILES_URL. The Pages workflow reads the same names."
+          echo "Set SHELLUI_COMPANY_ID, SHELLUI_ADMIN_URL, and FILES_URL. The Docker image publish reads the same names."
           exit 1
         fi
         delim="PROD_ENV_$(openssl rand -hex 8)"
