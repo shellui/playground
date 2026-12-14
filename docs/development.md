@@ -106,6 +106,8 @@ Two variables pick the sink:
 
 Leave the address unset and the same line goes to stdout. The tag allows letters, digits, and underscores. The address allows letters, digits, `.`, `:`, `_`, and `-`. Any other character stops the container before nginx starts. The auth host on `127.0.0.1:8090` does not write client addresses.
 
+The limits above are for the access log. On a failed request, nginx can still write the raw request line to stderr. That line can include the query string and the Referer header. The same can happen when the syslog receiver cannot be reached. The client field in those error lines is the socket peer, which is the proxy in front of the container.
+
 ## Project Structure
 
 ```

@@ -22,7 +22,7 @@ See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog
 
 ### Security
 
-- The image access log omits the query string and the Referer header. IPv4 addresses store 0 in the last octet. IPv6 addresses keep the first 48 bits. The path and the user agent stop at 200 characters. `GET /health` is not logged.
+- The image access log omits the query string and the Referer header. IPv4 addresses store 0 in the last octet. IPv6 addresses keep the first 48 bits. The path and the user agent stop at 200 characters. `GET /health` is not logged. A failed request, or an unreachable syslog receiver, can still write the query string and the Referer header to the nginx error log on stderr. The client field there is the proxy.
 - Set `SHELLUI_ACCESS_LOG_SYSLOG_ADDRESS` to `host:port` to send that log to UDP syslog. The image tag is `playground`. When the address is set, syslog is the only access log. Otherwise the line goes to stdout.
 
 ### Removed
