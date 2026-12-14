@@ -32,6 +32,14 @@ jobs:
       - name: Smoke
         run: node tools/docker/smoke.mjs http://127.0.0.1:8080
 
+      - name: Access log on stdout
+        run: node tools/docker/access-log-smoke.mjs stdout http://127.0.0.1:8080 playground
+
+      - name: Access log on syslog only
+        run: node tools/docker/access-log-smoke.mjs syslog playground:ci
+
       - name: Container logs
         if: failure()
-        run: docker logs playground
+        run: |
+          docker logs playground || true
+          docker logs playground-syslog || true
