@@ -22,7 +22,7 @@ See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog
 
 ### Changed
 
-- The legal notice and the privacy policy name OVH SAS (ovhcloud.com) as the host of the Playground. The servers are in France, in the EU.
+- The legal notice and the privacy policy name OVH SAS (ovhcloud.com) as the host of the Playground. The servers are in France, in the EU. We keep the Playground access log on that server until the next deployment. OVH rents the server and does not receive the requests.
 
 ### Removed
 

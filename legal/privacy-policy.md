@@ -19,9 +19,9 @@ There is no EU representative and no data protection officer. Neither is require
 
 ### 2.1 Visiting the Playground
 
-The Playground is a static site hosted by OVH SAS, 2 rue Kellermann, 59100 Roubaix, France (ovhcloud.com). The servers are in France, in the EU.
+The Playground runs on a server we operate in France, in the EU. OVH SAS, 2 rue Kellermann, 59100 Roubaix, France (ovhcloud.com), rents that server. OVH does not receive the pages you request.
 
-When you load the site, OVH receives your IP address, browser details and the requested page, as technical server logs. That hosting does not transfer this data outside the EU. We do not see or keep these logs.
+Caddy, the proxy in front of the site, does not write an access log. The site container writes an access log for each request other than `/health`. The log contains your IP address, browser details and the requested page. We keep that log on this server in France until the next deployment replaces the container.
 
 - Purpose: deliver the site and keep it secure.
 - Legal basis: legitimate interest in running a working, secure website (GDPR Art. 6(1)(f)).
@@ -90,7 +90,7 @@ We use these service providers. They act as processors on our behalf, except whe
 
 | Provider                           | Role                                                                                       | Data                                       | Location            |
 | ---------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------ | ------------------- |
-| OVH SAS (OVHcloud)                 | Server hosting for the Playground site (ovhcloud.com)                                      | IP address, technical logs                 | France (EU)         |
+| OVH SAS (OVHcloud)                 | Infrastructure for the Playground server (ovhcloud.com)                                    | The server and the data stored on it       | France (EU)         |
 | OVH SAS (OVHcloud)                 | Server hosting for the identity service                                                    | Account, sessions, security events         | France (Gravelines) |
 | Functional Software, Inc. (Sentry) | Error reporting                                                                            | Error reports, IP address, browser details | United States       |
 | Fastmail Pty Ltd                   | Email for messages you send us                                                             | Your email and message                     | Australia           |
@@ -103,7 +103,7 @@ We may disclose data to authorities when the law requires it.
 
 Hosting of the Playground stays in France, in the EU, and does not transfer data outside the EU. Some providers above are in the United States or Australia. We protect these transfers as follows:
 
-- United States: where the provider is certified under the EU-US Data Privacy Framework and the Swiss-US Data Privacy Framework, the transfer relies on the adequacy decision of the European Commission and on Switzerland's recognition of the Swiss-US framework (FADP Art. 16(1)). Otherwise it relies on the European Commission's Standard Contractual Clauses, adapted for Swiss law (GDPR Art. 46, FADP Art. 16(2)). [TO CONFIRM: current DPF certification of GitHub, Sentry, Resend and Fastmail on dataprivacyframework.gov, and signed DPAs.]
+- United States: where the provider is certified under the EU-US Data Privacy Framework and the Swiss-US Data Privacy Framework, the transfer relies on the adequacy decision of the European Commission and on Switzerland's recognition of the Swiss-US framework (FADP Art. 16(1)). Otherwise it relies on the European Commission's Standard Contractual Clauses, adapted for Swiss law (GDPR Art. 46, FADP Art. 16(2)). [TO CONFIRM: current DPF certification of Sentry, Resend and Fastmail on dataprivacyframework.gov, and signed DPAs.]
 - Australia: Standard Contractual Clauses in the provider's data processing agreement. [TO CONFIRM]
 
 You can ask us for a copy of the safeguards at the address in section 1.
@@ -112,6 +112,7 @@ You can ask us for a copy of the safeguards at the address in section 1.
 
 | Data                                         | Retention                                                                               |
 | -------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Playground access log (IP, browser, page)    | On our server in France, until the next deployment replaces the container               |
 | Account                                      | Until you delete your account, or until the Playground is reset or shut down            |
 | Sign-in and security events (IP, user agent) | 7 days                                                                                  |
 | Session records                              | Until you delete your account. Expired records are not purged automatically yet         |
