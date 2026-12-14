@@ -93,6 +93,19 @@ docker run --rm -p 8080:8080 playground
 
 The image build reads `SHELLUI_COMPANY_ID`, `SHELLUI_ADMIN_URL`, and `FILES_URL`, the same names as the disk image. Leave them empty for a local image. `SHELLUI_IDENTITY_URL` defaults to `https://id.eu.shellui.com`. `SHELLUI_BFF_SECURE_COOKIE=1` is set in the image, so the refresh cookie is `Secure`. Set it to `0` when you open the container over http.
 
+### Access logs
+
+nginx writes one JSON line per request. The line has no query string and no Referer header. `GET /health` is not logged. The image default access log is off, so the full client IP is not written there.
+
+The client IP is the last address in `X-Forwarded-For`. When that header is absent, nginx uses the connection address. An IPv4 address is stored with `0` in the last octet. An IPv6 address keeps the first 48 bits. Any other value is stored as `-`. The path and the user agent are cut at 200 characters.
+
+Two variables pick the sink:
+
+- `SHELLUI_ACCESS_LOG_SYSLOG_ADDRESS`: `host:port` of the SigNoz UDP syslog receiver. When this is set, syslog is the only access log.
+- `SHELLUI_ACCESS_LOG_SYSLOG_TAG`: syslog tag. The image sets `playground`.
+
+Leave the address unset and the same line goes to stdout. The tag allows letters, digits, and underscores. The address allows letters, digits, `.`, `:`, `_`, and `-`. Any other character stops the container before nginx starts. The auth host on `127.0.0.1:8090` does not write client addresses.
+
 ## Project Structure
 
 ```

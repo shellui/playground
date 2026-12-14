@@ -34,6 +34,8 @@ Local `pnpm start` and CI builds run without them.
 
 A GitHub release publishes the Docker image `shellui/playground`. The VPS runs that image in Coolify, and Caddy serves it at [playground.shellui.com](https://playground.shellui.com). The container serves the shell and the demo app on port 8080, and proxies `/api/auth/` to the Shellui auth host.
 
+The image writes a JSON access log without the query string, the Referer header, or the full client IP. Set `SHELLUI_ACCESS_LOG_SYSLOG_ADDRESS` to `host:port` to send that log to UDP syslog for SigNoz. When the address is set, stdout gets no access line. The [development notes](docs/development.md#access-logs) describe the fields.
+
 ## Documentation
 
 - [Create a project](https://docs.shellui.com/quickstart/) and the [SDK reference](https://docs.shellui.com/sdk/) on docs.shellui.com
