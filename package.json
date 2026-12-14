@@ -1,6 +1,6 @@
 {
   "name": "shellui-playground",
-  "version": "0.6.10",
+  "version": "0.6.11",
   "description": "A live demo of Shellui, served as a Docker image on the VPS",
   "type": "module",
   "scripts": {
