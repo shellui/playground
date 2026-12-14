@@ -20,6 +20,10 @@ See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog
 
 ## [Unreleased]
 
+### Changed
+
+- The legal notice and the privacy policy name OVH SAS (ovhcloud.com) as the host of the Playground. The servers are in France, in the EU.
+
 ### Removed
 
 - GitHub Pages deployment. playground.shellui.com serves the Docker image `shellui/playground` on the VPS (Caddy and Coolify).

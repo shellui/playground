@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: 2026-11-01
+Last updated: 14 December 2026
 
 This policy explains how your personal data is handled when you use the Shellui Playground at playground.shellui.com. The Playground is a free, open-source demo of Shellui. It is not a commercial service.
 
@@ -19,7 +19,9 @@ There is no EU representative and no data protection officer. Neither is require
 
 ### 2.1 Visiting the Playground
 
-The Playground is a static site served by GitHub Pages. When you load it, GitHub receives your IP address, browser details and the requested page, as technical server logs. We do not see or keep these logs.
+The Playground is a static site hosted by OVH SAS, 2 rue Kellermann, 59100 Roubaix, France (ovhcloud.com). The servers are in France, in the EU.
+
+When you load the site, OVH receives your IP address, browser details and the requested page, as technical server logs. That hosting does not transfer this data outside the EU. We do not see or keep these logs.
 
 - Purpose: deliver the site and keep it secure.
 - Legal basis: legitimate interest in running a working, secure website (GDPR Art. 6(1)(f)).
@@ -88,8 +90,8 @@ We use these service providers. They act as processors on our behalf, except whe
 
 | Provider                           | Role                                                                                       | Data                                       | Location            |
 | ---------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------ | ------------------- |
+| OVH SAS (OVHcloud)                 | Server hosting for the Playground site (ovhcloud.com)                                      | IP address, technical logs                 | France (EU)         |
 | OVH SAS (OVHcloud)                 | Server hosting for the identity service                                                    | Account, sessions, security events         | France (Gravelines) |
-| GitHub, Inc.                       | Hosting of the Playground site                                                             | IP address, technical logs                 | United States       |
 | Functional Software, Inc. (Sentry) | Error reporting                                                                            | Error reports, IP address, browser details | United States       |
 | Fastmail Pty Ltd                   | Email for messages you send us                                                             | Your email and message                     | Australia           |
 | Resend, Inc.                       | Sending sign-in emails (magic links)                                                       | Your email address and the sign-in link    | United States       |
@@ -99,7 +101,7 @@ We may disclose data to authorities when the law requires it.
 
 ## 5. Transfers outside Switzerland and the EU
 
-Some providers above are in the United States or Australia. We protect these transfers as follows:
+Hosting of the Playground stays in France, in the EU, and does not transfer data outside the EU. Some providers above are in the United States or Australia. We protect these transfers as follows:
 
 - United States: where the provider is certified under the EU-US Data Privacy Framework and the Swiss-US Data Privacy Framework, the transfer relies on the adequacy decision of the European Commission and on Switzerland's recognition of the Swiss-US framework (FADP Art. 16(1)). Otherwise it relies on the European Commission's Standard Contractual Clauses, adapted for Swiss law (GDPR Art. 46, FADP Art. 16(2)). [TO CONFIRM: current DPF certification of GitHub, Sentry, Resend and Fastmail on dataprivacyframework.gov, and signed DPAs.]
 - Australia: Standard Contractual Clauses in the provider's data processing agreement. [TO CONFIRM]
