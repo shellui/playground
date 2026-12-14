@@ -106,7 +106,9 @@ Two variables pick the sink:
 
 Leave the address unset and the access line goes to stdout. The error log then goes to stderr at `crit`.
 
-nginx error lines can include the request line, the query string, and the Referer header. When the address is set, those lines go to the syslog sink at `warn`. stderr gets no error log.
+An error line keeps the request line and its query string. It keeps the Referer header and its query string, and the upstream URL and its query string. The client field is the address of the proxy that connected to nginx.
+
+When the address is set, those lines go to the syslog sink at `warn`. stderr gets no error log. Trim those fields in the log collector when policy requires it.
 
 nginx opens its package error log, a symlink to stderr, unless a file log is set. The image points that file log at `/dev/null` with level `emerg`.
 

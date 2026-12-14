@@ -36,7 +36,7 @@ A GitHub release publishes the Docker image `shellui/playground`. The VPS runs t
 
 The image writes a JSON access log without the query string, the Referer header, or the full client IP. Set `SHELLUI_ACCESS_LOG_SYSLOG_ADDRESS` to `host:port` to send the access log and the error log to UDP syslog for SigNoz. The error log tag is `playground` and the level is `warn`. stderr gets no error log.
 
-With the address unset, the access line goes to stdout and the error log goes to stderr at `crit`. The [development notes](docs/development.md#access-and-error-logs) describe the fields.
+With the address unset, the access line goes to stdout and the error log goes to stderr at `crit`. An error line keeps the request line, its query string, the Referer header, and the upstream URL. The [development notes](docs/development.md#access-and-error-logs) describe the fields.
 
 ## Documentation
 
