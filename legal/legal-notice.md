@@ -1,6 +1,6 @@
 # Legal Notice
 
-Last updated: 2026-11-01
+Last updated: 14 December 2026
 
 ## Publisher
 
@@ -11,7 +11,7 @@ The Shellui Playground is a free, open-source demo. Nothing is sold on this site
 
 ## Hosting
 
-- Playground site: GitHub Pages, GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States.
+- Playground site: OVH SAS, 2 rue Kellermann, 59100 Roubaix, France (ovhcloud.com). Servers in France, in the EU.
 - Identity service (id.eu.shellui.com): OVH SAS, 2 rue Kellermann, 59100 Roubaix, France. Servers in Gravelines, France.
 
 ## Source code
